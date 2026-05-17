@@ -1,8 +1,8 @@
-# 🎓 Plateforme de Formation en Ligne (E-Learning Microservices)
+# Plateforme de Formation en Ligne (E-Learning Microservices)
 
 A beginner-friendly microservices architecture for an online learning platform built with Node.js, gRPC, GraphQL, REST, and Kafka.
 
-## 🎯 Project Overview
+## Project Overview
 
 This project demonstrates a modern microservices architecture with clear separation of concerns:
 
@@ -13,7 +13,7 @@ This project demonstrates a modern microservices architecture with clear separat
 - **Databases**: SQLite (SQL) and RxDB (NoSQL)
 - **Deployment**: No Docker - runs directly on Node.js
 
-## 🏗️ Architecture Diagram
+##  Architecture Diagram
 
 ```
 ┌─────────────────────────────────────┐
@@ -43,7 +43,7 @@ This project demonstrates a modern microservices architecture with clear separat
          (course.completed)
 ```
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 elearning-microservices/
@@ -88,7 +88,7 @@ elearning-microservices/
 └── README.md                       # This file
 ```
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Prerequisites
 
@@ -116,40 +116,40 @@ cd api-gateway && npm install && cd ..
 ```bash
 cd user-service
 npm start
-# Output: ✅ User Service is running on port 50051
+# Output: User Service is running on port 50051
 ```
 
 **Terminal 2: Start Course Service**
 ```bash
 cd course-service
 npm start
-# Output: ✅ Course Service is running on port 50052
+# Output:  Course Service is running on port 50052
 ```
 
 **Terminal 3: Start Enrollment Service**
 ```bash
 cd enrollment-service
 npm start
-# Output: ✅ Enrollment Service is running on port 50053
+# Output: Enrollment Service is running on port 50053
 ```
 
 **Terminal 4: Start Notification Service**
 ```bash
 cd notification-service
 npm start
-# Output: 🎤 Starting to consume messages...
+# Output:  Starting to consume messages...
 ```
 
 **Terminal 5: Start API Gateway**
 ```bash
 cd api-gateway
 npm start
-# Output: ✅ API Gateway is running!
+# Output:  API Gateway is running!
 # REST: http://localhost:3000/api
 # GraphQL: http://localhost:3000/graphql
 ```
 
-## 📡 API Documentation
+##  API Documentation
 
 ### REST Endpoints
 
@@ -286,7 +286,7 @@ query {
 }
 ```
 
-## 🔧 Service Details
+##  Service Details
 
 ### User Service (Port 50051)
 
@@ -453,7 +453,7 @@ query {
 4. Notification Service consumes and logs
 ```
 
-## 🔐 Protocol Buffer (gRPC) Contracts
+##  Protocol Buffer (gRPC) Contracts
 
 All gRPC service definitions are in the `proto/` folder.
 
@@ -486,7 +486,7 @@ service EnrollmentService {
 }
 ```
 
-## 🧪 Testing the System
+##  Testing the System
 
 ### Full End-to-End Flow
 
@@ -520,15 +520,15 @@ service EnrollmentService {
      -H "Content-Type: application/json" \
      -d '{"studentId":2,"courseId":1}'
    ```
-   ✅ Watch the **Notification Service** terminal - it will log the enrollment event!
+    Watch the **Notification Service** terminal - it will log the enrollment event!
 
 5. **Complete Course**
    ```bash
    curl -X POST http://localhost:3000/api/enrollments/{enrollmentId}/complete
    ```
-   ✅ Watch the **Notification Service** terminal - it will log the completion event!
+    Watch the **Notification Service** terminal - it will log the completion event!
 
-## 📚 Learning Resources
+##  Learning Resources
 
 ### Key Concepts Explained
 
@@ -546,7 +546,7 @@ service EnrollmentService {
 
 **RxDB**: A NoSQL database library that works well in Node.js for document-based storage.
 
-## 🚨 Troubleshooting
+##  Troubleshooting
 
 ### Services can't connect to gRPC ports
 - Ensure all services are running in separate terminals
@@ -568,7 +568,7 @@ service EnrollmentService {
 - RxDB is in-memory and doesn't persist between restarts
 - Check file permissions if using SQLite on Windows
 
-## 📋 Next Steps for Learning
+##  Next Steps for Learning
 
 1. **Extend User Service**: Add roles management, user listing
 2. **Add Authentication**: Implement JWT tokens (optional)
@@ -578,7 +578,7 @@ service EnrollmentService {
 6. **Add Testing**: Unit tests and integration tests
 7. **Performance Optimization**: Caching, rate limiting
 
-## 📝 Code Comments
+## Code Comments
 
 Every file includes detailed comments explaining:
 - Why the file exists
@@ -588,7 +588,7 @@ Every file includes detailed comments explaining:
 
 Read the comments first when exploring each service!
 
-## 🎓 Academic Evaluation Checklist
+##  Academic Evaluation Checklist
 
 - ✅ Clean, well-commented code
 - ✅ Clear separation of concerns
@@ -601,12 +601,5 @@ Read the comments first when exploring each service!
 - ✅ No Docker needed
 - ✅ Beginner-friendly explanations
 
-## 📄 License
 
-This project is open source and available for educational purposes.
 
----
-
-**Happy Learning! 🚀**
-
-For questions, refer to the inline comments in each service file.
