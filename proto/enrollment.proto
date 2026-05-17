@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package enrollment;
+
+// Enrollment service handles course enrollments
+service EnrollmentService {
+  rpc EnrollStudent(EnrollStudentRequest) returns (Enrollment);
+  rpc CompleteCoursre(CompleteCourseRequest) returns (Enrollment);
+  rpc GetEnrollment(GetEnrollmentRequest) returns (Enrollment);
+}
+
+// Request to enroll a student in a course
+message EnrollStudentRequest {
+  int32 studentId = 1;
+  int32 courseId = 2;
+}
+
+// Request to mark course as completed
+message CompleteCourseRequest {
+  int32 enrollmentId = 1;
+}
+
+// Request to get enrollment by ID
+message GetEnrollmentRequest {
+  int32 id = 1;
+}
+
+// Enrollment object
+message Enrollment {
+  int32 id = 1;
+  int32 studentId = 2;
+  int32 courseId = 3;
+  string status = 4; // "ENROLLED" or "COMPLETED"
+  int64 enrolledAt = 5;
+  int64 completedAt = 6;
+}

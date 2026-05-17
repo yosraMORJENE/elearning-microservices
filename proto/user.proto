@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package user;
+
+// User service handles user management
+service UserService {
+  rpc CreateUser(CreateUserRequest) returns (User);
+  rpc GetUser(GetUserRequest) returns (User);
+}
+
+// Request to create a new user
+message CreateUserRequest {
+  string name = 1;
+  string email = 2;
+  string role = 3; // "student" or "instructor"
+}
+
+// Request to get a user by ID
+message GetUserRequest {
+  int32 id = 1;
+}
+
+// User object
+message User {
+  int32 id = 1;
+  string name = 2;
+  string email = 3;
+  string role = 4;
+  int64 createdAt = 5;
+}

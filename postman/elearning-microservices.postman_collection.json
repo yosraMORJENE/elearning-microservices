@@ -1,0 +1,704 @@
+{
+  "info": {
+    "_postman_id": "b370cc95-039e-49fa-8e61-f0f67f2de14f",
+    "name": "E-Learning Microservices - Full API Tests",
+    "description": "Automated Postman tests for all API Gateway routes (REST + GraphQL) covering User, Course, Enrollment, and indirect Notification flow via Kafka-triggering endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('runId')) {",
+          "  pm.collectionVariables.set('runId', Date.now().toString());",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "runId", "value": "" },
+    { "key": "instructorId", "value": "" },
+    { "key": "studentId", "value": "" },
+    { "key": "courseId", "value": "" },
+    { "key": "enrollmentId", "value": "" },
+    { "key": "graphqlInstructorId", "value": "" },
+    { "key": "graphqlStudentId", "value": "" },
+    { "key": "graphqlCourseId", "value": "" },
+    { "key": "graphqlEnrollmentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "REST API (API Gateway)",
+      "item": [
+        {
+          "name": "Health - GET /api/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Health response has success', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.test('Health message exists', function () { pm.expect(json.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Instructor - POST /api/users",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"REST Instructor\",\n  \"email\": \"rest.instructor.{{runId}}@example.com\",\n  \"role\": \"instructor\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test('User creation success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.expect(json.data).to.have.property('id');",
+                  "pm.expect(json.data.role).to.eql('instructor');",
+                  "pm.collectionVariables.set('instructorId', json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Student - POST /api/users",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"REST Student\",\n  \"email\": \"rest.student.{{runId}}@example.com\",\n  \"role\": \"student\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Student creation success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.expect(json.data).to.have.property('id');",
+                  "pm.expect(json.data.role).to.eql('student');",
+                  "pm.collectionVariables.set('studentId', json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Instructor - GET /api/users/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{instructorId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{instructorId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Get user success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.expect(json.data.id).to.eql(Number(pm.collectionVariables.get('instructorId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Course - POST /api/courses",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"REST Course {{runId}}\",\n  \"description\": \"Automated REST test course\",\n  \"instructorId\": {{instructorId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "courses"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Create course success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.expect(json.data).to.have.property('id');",
+                  "pm.collectionVariables.set('courseId', json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Course - GET /api/courses/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/{{courseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "courses", "{{courseId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Get course success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.expect(json.data.id).to.eql(Number(pm.collectionVariables.get('courseId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Courses - GET /api/courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "courses"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('List courses success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.test('Courses is an array', function () { pm.expect(json.data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enroll Student - POST /api/enrollments",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": {{studentId}},\n  \"courseId\": {{courseId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "enrollments"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Enroll success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.expect(json.data).to.have.property('id');",
+                  "pm.collectionVariables.set('enrollmentId', json.data.id);",
+                  "pm.test('Enrollment status is ENROLLED', function () { pm.expect(json.data.status).to.eql('ENROLLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Enrollment - GET /api/enrollments/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "enrollments", "{{enrollmentId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Get enrollment success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.expect(json.data.id).to.eql(pm.collectionVariables.get('enrollmentId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Enrollment - POST /api/enrollments/:id/complete",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}/complete",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "enrollments", "{{enrollmentId}}", "complete"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Complete enrollment success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.test('Enrollment status is COMPLETED', function () { pm.expect(json.data.status).to.eql('COMPLETED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Completed Enrollment - GET /api/enrollments/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "enrollments", "{{enrollmentId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Get enrollment success is true', function () { pm.expect(json.success).to.eql(true); });",
+                  "pm.test('Enrollment remains COMPLETED', function () { pm.expect(json.data.status).to.eql('COMPLETED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GraphQL API (API Gateway)",
+      "item": [
+        {
+          "name": "GraphQL - Create Instructor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($name: String!, $email: String!, $role: String!) { createUser(name: $name, email: $email, role: $role) { id name email role createdAt } }\",\n  \"variables\": {\n    \"name\": \"GraphQL Instructor\",\n    \"email\": \"graphql.instructor.{{runId}}@example.com\",\n    \"role\": \"instructor\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.createUser.id).to.be.a('number');",
+                  "pm.expect(json.data.createUser.role).to.eql('instructor');",
+                  "pm.collectionVariables.set('graphqlInstructorId', json.data.createUser.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Create Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($name: String!, $email: String!, $role: String!) { createUser(name: $name, email: $email, role: $role) { id name email role createdAt } }\",\n  \"variables\": {\n    \"name\": \"GraphQL Student\",\n    \"email\": \"graphql.student.{{runId}}@example.com\",\n    \"role\": \"student\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.createUser.id).to.be.a('number');",
+                  "pm.expect(json.data.createUser.role).to.eql('student');",
+                  "pm.collectionVariables.set('graphqlStudentId', json.data.createUser.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Get Instructor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($id: Int!) { getUser(id: $id) { id name email role createdAt } }\",\n  \"variables\": {\n    \"id\": {{graphqlInstructorId}}\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.getUser.id).to.eql(Number(pm.collectionVariables.get('graphqlInstructorId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($title: String!, $description: String!, $instructorId: Int!) { createCourse(title: $title, description: $description, instructorId: $instructorId) { id title description instructorId createdAt } }\",\n  \"variables\": {\n    \"title\": \"GraphQL Course {{runId}}\",\n    \"description\": \"Automated GraphQL test course\",\n    \"instructorId\": {{graphqlInstructorId}}\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.createCourse.id).to.be.a('number');",
+                  "pm.collectionVariables.set('graphqlCourseId', json.data.createCourse.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Get Course (with Instructor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($id: Int!) { getCourse(id: $id) { id title description instructorId instructor { id name email role } } }\",\n  \"variables\": {\n    \"id\": {{graphqlCourseId}}\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.getCourse.id).to.eql(Number(pm.collectionVariables.get('graphqlCourseId')));",
+                  "pm.expect(json.data.getCourse.instructor).to.be.an('object');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - List Courses",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { listCourses { id title description instructorId } }\",\n  \"variables\": {}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.test('listCourses is array', function () { pm.expect(json.data.listCourses).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Enroll Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($studentId: Int!, $courseId: Int!) { enrollStudent(studentId: $studentId, courseId: $courseId) { id studentId courseId status enrolledAt completedAt } }\",\n  \"variables\": {\n    \"studentId\": {{graphqlStudentId}},\n    \"courseId\": {{graphqlCourseId}}\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.enrollStudent).to.have.property('id');",
+                  "pm.expect(json.data.enrollStudent.status).to.eql('ENROLLED');",
+                  "pm.collectionVariables.set('graphqlEnrollmentId', json.data.enrollStudent.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Get Enrollment (nested student/course)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($id: String!) { getEnrollment(id: $id) { id status student { id name email role } course { id title description } } }\",\n  \"variables\": {\n    \"id\": \"{{graphqlEnrollmentId}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.getEnrollment.id).to.eql(pm.collectionVariables.get('graphqlEnrollmentId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Complete Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($enrollmentId: String!) { completeCourse(enrollmentId: $enrollmentId) { id status completedAt } }\",\n  \"variables\": {\n    \"enrollmentId\": \"{{graphqlEnrollmentId}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.completeCourse.status).to.eql('COMPLETED');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraphQL - Verify Enrollment Completed",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($id: String!) { getEnrollment(id: $id) { id status completedAt } }\",\n  \"variables\": {\n    \"id\": \"{{graphqlEnrollmentId}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphql",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphql"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('GraphQL has no errors', function () { pm.expect(json.errors).to.be.undefined; });",
+                  "pm.expect(json.data.getEnrollment.status).to.eql('COMPLETED');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

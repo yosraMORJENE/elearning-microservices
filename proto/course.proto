@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package course;
+
+// Course service handles course management
+service CourseService {
+  rpc CreateCourse(CreateCourseRequest) returns (Course);
+  rpc GetCourse(GetCourseRequest) returns (Course);
+  rpc ListCourses(ListCoursesRequest) returns (CourseList);
+}
+
+// Request to create a new course
+message CreateCourseRequest {
+  string title = 1;
+  string description = 2;
+  int32 instructorId = 3;
+}
+
+// Request to get a course by ID
+message GetCourseRequest {
+  int32 id = 1;
+}
+
+// Request to list all courses
+message ListCoursesRequest {}
+
+// Course object
+message Course {
+  int32 id = 1;
+  string title = 2;
+  string description = 3;
+  int32 instructorId = 4;
+  int64 createdAt = 5;
+}
+
+// List of courses
+message CourseList {
+  repeated Course courses = 1;
+}

@@ -1,0 +1,7 @@
+# Enforce consistent line endings (store LF in repo)
+* text=auto eol=lf
+
+# Force JSON, JS and shell scripts to LF (useful for cross-platform projects)
+*.json text eol=lf
+*.js text eol=lf
+*.sh text eol=lf
